@@ -66,6 +66,11 @@ done
 
 DIFF_STAT=$(git diff --stat main...HEAD 2>/dev/null | tail -50)
 
+# The claude steps have no Bash, so hand them the diff as a file. A file has no
+# argument size limit, unlike the prompt.
+mkdir -p .lok/local
+git diff main...HEAD > .lok/local/pre-pr.diff || exit 1
+
 echo "task=$TASK"
 echo "branch=$BRANCH"
 echo "design=${DESIGN:-MISSING}"
@@ -242,7 +247,7 @@ Read these files:
 1. docs/designs/{{ arg.1 }}-*.md - the design doc
 2. docs/plans/{{ arg.1 }}-*.md - the implementation plan
 3. CLAUDE.md - active milestone and pre-merge gate
-4. The git diff: run `git diff main...HEAD`
+4. `.lok/local/pre-pr.diff` - the output of `git diff main...HEAD`. If one read does not return all of it, read on with offset and limit
 
 PROJECT CONTEXT:
 - Branch: {{ arg.2 }}
@@ -291,7 +296,7 @@ CLAUDE FALLBACK:
 Read these for grounding:
 - docs/designs/{{ arg.1 }}-*.md
 - docs/plans/{{ arg.1 }}-*.md
-- `git diff main...HEAD`
+- `.lok/local/pre-pr.diff` (the output of `git diff main...HEAD`; read all of it, in parts if needed)
 
 INSTRUCTIONS:
 
