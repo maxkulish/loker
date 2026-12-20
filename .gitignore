@@ -8,3 +8,6 @@ node_modules/
 
 # Parallel fanout runtime artifacts
 phase-*/
+
+# lok review scratch (the diff that implement-gate writes)
+.lok/local/
